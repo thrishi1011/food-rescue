@@ -1,0 +1,3166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Food Rescue — Save Food, Nourish Communities</title>
+
+  <!-- React + ReactDOM + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-slow': 'bounce 3s infinite',
+            'spin-slow': 'spin 3s linear infinite',
+            'gradient': 'gradient 15s ease infinite',
+            'fadeInUp': 'fadeInUp 1s ease-out',
+            'fadeIn': 'fadeIn 1s ease-out',
+            'slideInUp': 'slideInUp 0.8s ease-out',
+            'zoomIn': 'zoomIn 0.7s ease-out',
+            'shimmer': 'shimmer 2s infinite linear',
+            'wiggle': 'wiggle 1s ease-in-out infinite',
+            'parallax': 'parallax 20s linear infinite',
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-20px)' },
+            },
+            gradient: {
+              '0%, 100%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+            },
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideInUp: {
+              '0%': { opacity: '0', transform: 'translateY(40px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            zoomIn: {
+              '0%': { opacity: '0', transform: 'scale(0.8)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            },
+            shimmer: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            },
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-3deg)' },
+              '50%': { transform: 'rotate(3deg)' },
+            },
+            parallax: {
+              '0%': { transform: 'translateX(-100%)' },
+              '100%': { transform: 'translateX(100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body { 
+      -webkit-font-smoothing: antialiased; 
+      -moz-osx-font-smoothing: grayscale;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    
+    .hero-section {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(-45deg, #10b981, #059669, #047857, #065f46, #064e3b);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+    }
+    
+    .floating-shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      animation: float 8s ease-in-out infinite;
+    }
+    
+    .shape-1 {
+      width: 300px;
+      height: 300px;
+      top: 10%;
+      left: 5%;
+      animation-delay: 0s;
+    }
+    
+    .shape-2 {
+      width: 200px;
+      height: 200px;
+      top: 60%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+    
+    .shape-3 {
+      width: 150px;
+      height: 150px;
+      bottom: 20%;
+      left: 20%;
+      animation-delay: 4s;
+    }
+    
+    .glass { 
+      background: rgba(255,255,255,0.85); 
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .dark .glass {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.2);
+    }
+    
+    .card { 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card:hover { 
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(16,24,40,0.15);
+    }
+    
+    .dark .card:hover {
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .sidebar-icon { 
+      width:22px; 
+      height:22px; 
+      display:inline-block;
+      transition: transform 0.2s ease;
+    }
+    
+    .nav-item:hover .sidebar-icon {
+      transform: scale(1.1);
+    }
+    
+    .pulse-ring {
+      animation: pulse 2s infinite;
+    }
+    
+    .floating { 
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    .slide-in-right {
+      animation: slideInRight 0.5s ease-out;
+    }
+    
+    .bounce-in {
+      animation: bounceIn 0.8s ease-out;
+    }
+    
+    .hover-lift {
+      transition: all 0.3s ease;
+    }
+    
+    .hover-lift:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .dark .hover-lift:hover {
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+    
+    .text-glow {
+      text-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+    }
+    
+    .glow {
+      box-shadow: 0 0 50px 10px rgba(16, 185, 129, 0.3);
+    }
+    
+    .dark .glow {
+      box-shadow: 0 0 50px 10px rgba(16, 185, 129, 0.5);
+    }
+    
+    .food-emoji {
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+    }
+    
+    .parallax-bg {
+      position: absolute;
+      width: 200%;
+      height: 100%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+      animation: parallax 20s linear infinite;
+    }
+    
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      animation: sparkle 3s infinite;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(180deg); }
+    }
+    
+    .shimmer-button {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .shimmer-button::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transform: translateX(-100%);
+    }
+    
+    .shimmer-button:hover::after {
+      animation: shimmer 1.5s infinite;
+    }
+    
+    .scroll-indicator {
+      width: 2px;
+      height: 40px;
+      background: linear-gradient(to bottom, #10b981, transparent);
+      margin: 0 auto;
+      border-radius: 1px;
+      animation: bounce 2s infinite;
+    }
+    
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+    }
+    
+    .stats-counter {
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease-in-out;
+    }
+    
+    /* Landing page specific animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); opacity: 1; }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .hero-section {
+        padding: 0 1rem;
+      }
+      
+      .floating-shape {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-300">
+
+<div id="root"></div>
+
+<script type="text/babel">
+/* Complete Food Rescue Platform with Enhanced Landing Page
+   - Beautiful landing page with animations
+   - Complete food rescue management system
+   - Dark mode support
+   - All features integrated
+*/
+
+// ---------- Enhanced Landing Page Component ----------
+function LandingPage({ onGetStarted }) {
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [activeFeature, setActiveFeature] = React.useState(0);
+  
+  React.useEffect(() => {
+    // Initialize particle background
+    initParticles();
+    
+    // Add floating shapes
+    createFloatingShapes();
+    
+    // Feature carousel
+    const interval = setInterval(() => {
+      setActiveFeature(prev => (prev + 1) % features.length);
+    }, 4000);
+    
+    return () => clearInterval(interval);
+  }, []);
+  
+  const initParticles = () => {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'particles-js';
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.zIndex = '0';
+    document.querySelector('.hero-section').appendChild(canvas);
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const particles = [];
+    const particleCount = 80;
+    
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 2 + 1,
+        speed: Math.random() * 0.5 + 0.1,
+        direction: Math.random() * Math.PI * 2,
+        opacity: Math.random() * 0.3 + 0.1,
+        color: `rgba(255, 255, 255, ${Math.random() * 0.3 + 0.1})`
+      });
+    }
+    
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      particles.forEach(particle => {
+        particle.x += Math.cos(particle.direction) * particle.speed;
+        particle.y += Math.sin(particle.direction) * particle.speed;
+        
+        // Wrap around edges
+        if (particle.x < 0) particle.x = canvas.width;
+        if (particle.x > canvas.width) particle.x = 0;
+        if (particle.y < 0) particle.y = canvas.height;
+        if (particle.y > canvas.height) particle.y = 0;
+        
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        ctx.fillStyle = particle.color;
+        ctx.fill();
+      });
+      
+      requestAnimationFrame(animate);
+    }
+    
+    animate();
+    
+    // Handle resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  };
+  
+  const createFloatingShapes = () => {
+    const shapesContainer = document.createElement('div');
+    shapesContainer.className = 'floating-shapes';
+    document.querySelector('.hero-section').appendChild(shapesContainer);
+    
+    // Create floating shapes
+    for (let i = 0; i < 3; i++) {
+      const shape = document.createElement('div');
+      shape.className = `floating-shape shape-${i+1}`;
+      shapesContainer.appendChild(shape);
+    }
+  };
+  
+  const handleGetStarted = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      onGetStarted();
+    }, 800);
+  };
+  
+  const features = [
+    {
+      title: "Smart Matching",
+      description: "AI-powered matching connects surplus food with nearby NGOs",
+      icon: "🤝"
+    },
+    {
+      title: "Real-time Tracking",
+      description: "Monitor food rescue operations with live updates and alerts",
+      icon: "📱"
+    },
+    {
+      title: "Impact Analytics",
+      description: "Track meals saved, CO₂ reduction, and community impact",
+      icon: "📊"
+    }
+  ];
+  
+  const stats = [
+    { value: "1.3B", label: "Tons of food wasted yearly" },
+    { value: "690M", label: "People face hunger daily" },
+    { value: "8%", label: "Global greenhouse gas from food waste" }
+  ];
+
+  return (
+    <div className="hero-section text-white relative overflow-hidden">
+      {/* Background Elements */}
+      <div className="parallax-bg"></div>
+      
+      {/* Navigation */}
+      <nav className="relative z-10 py-6 px-8 flex justify-between items-center">
+        <div className="flex items-center space-x-3">
+          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg">
+            <span className="text-2xl">🍛</span>
+          </div>
+          <span className="text-2xl font-bold text-white">Food Rescue</span>
+        </div>
+        
+        <div className="hidden md:flex space-x-8">
+          <a href="#features" className="hover:text-emerald-200 transition-colors font-medium">Features</a>
+          <a href="#impact" className="hover:text-emerald-200 transition-colors font-medium">Impact</a>
+          <a href="#about" className="hover:text-emerald-200 transition-colors font-medium">About</a>
+          <a href="#contact" className="hover:text-emerald-200 transition-colors font-medium">Contact</a>
+        </div>
+        
+        <button 
+          onClick={handleGetStarted}
+          className="px-6 py-2 bg-white text-emerald-600 rounded-full font-semibold hover:bg-emerald-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+        >
+          Get Started
+        </button>
+      </nav>
+      
+      {/* Main Hero Content */}
+      <div className="content-overlay container mx-auto px-8 flex flex-col items-center justify-center min-h-[80vh] text-center relative z-10">
+        {/* Animated Title */}
+        <div className="mb-12 max-w-4xl">
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 text-glow animate-fadeInUp">
+            End Food Waste,
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-yellow-200 mt-2">
+              Nourish Communities
+            </span>
+          </h1>
+          <p className="text-xl md:text-2xl text-emerald-100 max-w-3xl mx-auto mb-10 animate-fadeInUp" style={{animationDelay: '0.2s'}}>
+            Connecting surplus food with communities in need through our intelligent platform. 
+            Together, we can solve hunger and reduce environmental impact.
+          </p>
+          
+          {/* CTA Button */}
+          <button 
+            onClick={handleGetStarted}
+            disabled={isLoading}
+            className="group relative bg-white text-emerald-600 px-12 py-4 rounded-full font-bold text-lg hover:bg-emerald-50 transition-all duration-300 transform hover:scale-105 glow shadow-2xl shimmer-button animate-fadeInUp"
+            style={{animationDelay: '0.4s'}}
+          >
+            <span className="flex items-center space-x-2">
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span>Loading Platform...</span>
+                </>
+              ) : (
+                <>
+                  <span>Start Rescuing Food</span>
+                  <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </>
+              )}
+            </span>
+          </button>
+        </div>
+        
+        {/* Feature Carousel */}
+        <div className="max-w-4xl mx-auto mb-16 animate-fadeInUp" style={{animationDelay: '0.6s'}}>
+          <div className="glass rounded-2xl p-8 backdrop-blur-md border border-white/20">
+            <div className="flex flex-col md:flex-row items-center gap-8">
+              <div className="feature-icon animate-bounce-slow">
+                <span className="text-3xl">{features[activeFeature].icon}</span>
+              </div>
+              <div className="text-left flex-1">
+                <h3 className="text-2xl font-bold text-white mb-2">{features[activeFeature].title}</h3>
+                <p className="text-emerald-100 text-lg">{features[activeFeature].description}</p>
+              </div>
+            </div>
+            
+            <div className="flex justify-center mt-6 space-x-2">
+              {features.map((_, index) => (
+                <button 
+                  key={index}
+                  className={`w-3 h-3 rounded-full transition-all ${index === activeFeature ? 'bg-white' : 'bg-white/30'}`}
+                  onClick={() => setActiveFeature(index)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+        
+        {/* Stats Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto w-full animate-fadeInUp" style={{animationDelay: '0.8s'}}>
+          {stats.map((stat, index) => (
+            <div key={index} className="glass p-6 rounded-2xl backdrop-blur-md border border-white/20 hover-lift">
+              <div className="text-4xl font-bold text-white mb-2 stats-counter">{stat.value}</div>
+              <div className="text-emerald-100">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+        
+        {/* Floating Food Icons */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="floating-food absolute top-1/4 left-1/6 text-4xl opacity-70 food-emoji animate-float">🍎</div>
+          <div className="floating-food absolute top-1/3 right-1/5 text-3xl opacity-80 food-emoji animate-float" style={{animationDelay: '1s'}}>🍞</div>
+          <div className="floating-food absolute bottom-1/4 left-1/4 text-5xl opacity-60 food-emoji animate-float" style={{animationDelay: '2s'}}>🍲</div>
+          <div className="floating-food absolute bottom-1/3 right-1/4 text-4xl opacity-80 food-emoji animate-float" style={{animationDelay: '3s'}}>🥗</div>
+          <div className="floating-food absolute top-2/3 left-1/5 text-3xl opacity-70 food-emoji animate-float" style={{animationDelay: '4s'}}>🍛</div>
+          <div className="floating-food absolute top-1/2 right-1/6 text-4xl opacity-80 food-emoji animate-float" style={{animationDelay: '5s'}}>🥘</div>
+        </div>
+        
+        {/* Sparkle Effects */}
+        {[...Array(15)].map((_, i) => (
+          <div 
+            key={i}
+            className="sparkle"
+            style={{
+              top: `${Math.random() * 100}%`,
+              left: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`
+            }}
+          ></div>
+        ))}
+      </div>
+      
+      {/* Scroll Indicator */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <div className="flex flex-col items-center">
+          <span className="text-sm text-emerald-200 mb-2">Scroll to explore</span>
+          <div className="scroll-indicator"></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Sound Effects ----------
+class SoundManager {
+  constructor() {
+    this.audioContext = null;
+    this.enabled = true;
+  }
+  
+  init() {
+    if (!this.audioContext) {
+      this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  }
+  
+  playTone(frequency, duration, type = 'sine') {
+    if (!this.enabled || !this.audioContext) return;
+    
+    try {
+      const oscillator = this.audioContext.createOscillator();
+      const gainNode = this.audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(this.audioContext.destination);
+      
+      oscillator.frequency.value = frequency;
+      oscillator.type = type;
+      
+      gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+      
+      oscillator.start(this.audioContext.currentTime);
+      oscillator.stop(this.audioContext.currentTime + duration);
+    } catch (e) {
+      console.log('Audio error:', e);
+    }
+  }
+  
+  success() { this.playTone(784, 0.3); }
+  error() { this.playTone(392, 0.5, 'square'); }
+  notification() { this.playTone(523, 0.2); }
+  click() { this.playTone(330, 0.1); }
+}
+
+const soundManager = new SoundManager();
+
+// ---------- Utilities ----------
+const uid = (p='id') => p + '-' + Math.random().toString(36).slice(2,9);
+const LS_OFFERS = 'fr_offers_v2';
+const LS_NGOS = 'fr_ngos_v2';
+const LS_IMPACT = 'fr_impact_v2';
+const LS_DARK_MODE = 'fr_dark_mode';
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const load = (k, fallback) => { 
+  try { 
+    const r = localStorage.getItem(k); 
+    return r ? JSON.parse(r) : fallback; 
+  } catch(e){ 
+    return fallback; 
+  } 
+};
+
+function parseNum(v) { 
+  if (v==null || v==undefined || v==='') return null; 
+  const n = Number(String(v).replace(/[^0-9.\-]/g,'')); 
+  return isNaN(n)?null:n; 
+}
+
+function parseBool(v) { 
+  if (v===true || v===false) return v; 
+  if (!v && v!==0) return false; 
+  const s = String(v).toLowerCase(); 
+  return ['true','1','yes','y','t'].includes(s); 
+}
+
+function parseArr(v){ 
+  if (!v) return []; 
+  if (Array.isArray(v)) return v; 
+  return String(v).split(/[;,|\/]+/).map(s=>s.trim()).filter(Boolean); 
+}
+
+function tryDate(v){ 
+  if (!v) return null; 
+  const d = new Date(v); 
+  if (!isNaN(d)) return d.toISOString();
+  
+  const m = String(v).match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i); 
+  if (m){ 
+    const now = new Date(); 
+    let hh = parseInt(m[1]); 
+    const mm = parseInt(m[2]||'0'); 
+    const ap = (m[3]||'').toLowerCase(); 
+    if (ap==='pm' && hh<12) hh+=12; 
+    if (ap==='am' && hh===12) hh=0; 
+    now.setHours(hh,mm,0,0); 
+    return now.toISOString(); 
+  } 
+  return null; 
+}
+
+function calcRisk(offer){
+  const now = new Date();
+  const cooked = offer.cooked_time ? new Date(offer.cooked_time) : new Date(now.getTime() - 60*60*1000);
+  const pickup = offer.pickup_deadline ? new Date(offer.pickup_deadline) : new Date(now.getTime() + 2*60*60*1000);
+  const hoursOld = (now - cooked)/(1000*60*60);
+  const hoursLeft = (pickup - now)/(1000*60*60);
+  let score = 0;
+  
+  if (hoursOld>4) score+=40; 
+  else if (hoursOld>2) score+=20; 
+  else score+=5;
+  
+  if (hoursLeft<1) score+=30; 
+  else if (hoursLeft<2) score+=15; 
+  else score+=5;
+  
+  if (offer.packaging && /sealed|refrigerat|cold/i.test(offer.packaging)) score-=10;
+  if (offer.packaging && /open/i.test(offer.packaging)) score+=15;
+  
+  score = Math.max(0, Math.min(100, score));
+  
+  if (score>60) return 'high';
+  if (score>30) return 'medium';
+  return 'low';
+}
+
+// ---------- Enhanced Impact Tracking ----------
+function trackImpact(action, data) {
+  const impact = load(LS_IMPACT, {
+    totalMealsSaved: 0,
+    co2Saved: 0, // kg CO2 per meal saved
+    mealsThisWeek: 0,
+    mealsThisMonth: 0,
+    activeNGOs: 0,
+    totalDonors: 0,
+    history: []
+  });
+  
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
+  const monthAgo = new Date(now.getTime() - 30*24*60*60*1000);
+  
+  switch(action) {
+    case 'offer_matched':
+      impact.totalMealsSaved += data.quantity || 1;
+      impact.co2Saved += (data.quantity || 1) * 1.5; // ~1.5kg CO2 per meal saved
+      
+      // Update time-based stats
+      impact.mealsThisWeek += data.quantity || 1;
+      impact.mealsThisMonth += data.quantity || 1;
+      
+      impact.history.push({
+        type: 'meal_saved',
+        quantity: data.quantity,
+        timestamp: now.toISOString(),
+        ngo: data.ngoName,
+        donor: data.donorName
+      });
+      break;
+      
+    case 'ngo_added':
+      impact.activeNGOs += 1;
+      break;
+      
+    case 'donor_added':
+      impact.totalDonors += 1;
+      break;
+  }
+  
+  // Clean up old history (keep last 100 entries)
+  if (impact.history.length > 100) {
+    impact.history = impact.history.slice(-100);
+  }
+  
+  save(LS_IMPACT, impact);
+  return impact;
+}
+
+// ---------- Enhanced Sample Data ----------
+function generateNGOs(count=25){
+  const names = [
+    "Helping Hands","Annapurna Foundation","Care & Share","Smile Foundation","Hope Trust",
+    "Green Future","Serve & Save","Community Kitchen","Relief Aid","Food For All",
+    "Sunrise Shelter","Dignity Care","Share A Plate","Compassion Circle","Giving Roots",
+    "Neighbourhood Aid","City Meals","Shelter Hope","Urban Relief","Warm Plate",
+    "Meals on Wheels","Food Bank India","Hunger Free","Plateful Joy","Nourish India"
+  ];
+  
+  const cities = ["Hyderabad","Bangalore","Chennai","Mumbai","Delhi","Kolkata","Pune","Ahmedabad","Visakhapatnam","Lucknow"];
+  const specs = ["children","elderly_care","homeless","refugees","general_community","students","women","rural_communities"];
+  const diets = ["vegetarian","vegan","non_vegetarian","halal","kosher","mixed","jain"];
+  
+  const ngos=[];
+  for(let i=0;i<count;i++){
+    const name = names[i % names.length] + (i>names.length-1?(' '+(i+1)): '');
+    const city = cities[i % cities.length];
+    
+    ngos.push({
+      id: uid('ngo'),
+      name,
+      contact_person: ["Ravi Kumar","Anjali Sharma","Suresh Reddy","Meena Patel","Arun Singh","Lakshmi Menon","Prakash Naidu","Rahul Verma","Divya Iyer","Kiran Joshi"][i%10],
+      phone: '9' + Math.floor(600000000 + Math.random()*300000000),
+      email: name.toLowerCase().replace(/[^a-z]/g,'') + '@ngo.org',
+      location: city,
+      address: `${Math.floor(10+Math.random()*90)} ${['MG Road','Park Street','Main Road','Station Road','Temple Street'][i%5]}, ${city}`,
+      capacity: [50,80,100,120,150,200,250,300][Math.floor(Math.random()*8)],
+      dietary_preferences: [diets[Math.floor(Math.random()*diets.length)]],
+      service_radius: Math.floor(Math.random()*20)+5,
+      operating_hours: ["9:00 - 18:00","8:00 - 20:00","10:00 - 22:00","24/7"][Math.floor(Math.random()*4)],
+      transportation: ["own_vehicle","public_transport","need_delivery"][Math.floor(Math.random()*3)],
+      specialization: [specs[Math.floor(Math.random()*specs.length)]],
+      verified: Math.random()>0.3,
+      total_received: Math.floor(Math.random()*200),
+      joined_date: new Date(Date.now() - Math.random()*365*24*60*60*1000).toISOString()
+    });
+  }
+  return ngos;
+}
+
+function generateOffers(count=65){
+  const donors = [
+    "Hotel Taj","Green Cafe","Paradise Biryani","The Oak Bistro","City Catering",
+    "MG Road Events","Corporate Canteen - HCL","Blue Plate Diner","Spice Route","Urban Kitchen",
+    "Sunrise Hotel","Mandarin Delight","The Vegan Corner","Royal Tiffins","Haldi Restaurant",
+    "Nanak Dhaba","GoodFood Co.","Mealtime Catering","Fresh Greens","Riverside Events",
+    "Lotus Restaurant","Seaside Cafe","Ghar Ka Khana","Fiesta Banquets","Grand Buffet",
+    "ITC Hotels","Oberoi Catering","Local Dhaba","Food Court Express","Wedding Palace"
+  ];
+  
+  const cuisines = ["South Indian","North Indian","Biryani","Chinese","Italian","Vegan","Mixed","Continental","Mexican","Thai"];
+  const packagingTypes = ["sealed_containers","open_plates","refrigerated","frozen","vacuum_sealed"];
+  
+  const offers=[];
+  for(let i=0;i<count;i++){
+    const donor = donors[i % donors.length] + (i%7===0 ? ' - Event' : '');
+    const qty = Math.floor(10 + Math.random()*190);
+    const cooked = new Date(Date.now() - Math.floor(Math.random()*4)*60*60*1000);
+    const pickup = new Date(Date.now() + (1 + Math.floor(Math.random()*8))*60*60*1000);
+    const packaging = packagingTypes[Math.floor(Math.random()*packagingTypes.length)];
+    const cuisine = cuisines[Math.floor(Math.random()*cuisines.length)];
+    const food_type = /Vegan/i.test(cuisine) ? "vegan" : (/Biryani/i.test(cuisine) ? "non_vegetarian" : (Math.random()>0.6? "vegetarian" : "mixed"));
+    
+    const offer = {
+      id: uid('offer'),
+      title: `${cuisine} from ${donor}`,
+      food_type,
+      cuisine,
+      quantity: qty,
+      cooked_time: cooked.toISOString(),
+      pickup_deadline: pickup.toISOString(),
+      donor_name: donor,
+      donor_phone: '9' + Math.floor(600000000 + Math.random()*300000000),
+      donor_email: donor.toLowerCase().replace(/[^a-z]/g,'') + '@gmail.com',
+      location: ["Hyderabad","Bangalore","Chennai","Mumbai","Delhi","Kolkata","Pune","Visakhapatnam"][i%8],
+      address: `${Math.floor(10+Math.random()*90)} ${['Commercial Street','Restaurant Lane','Food Court','Market Area'][i%4]}`,
+      packaging,
+      status: Math.random() > 0.8 ? "matched" : "available",
+      notes: ["Freshly prepared","Extra portions from event","Daily surplus","Buffet leftovers"][Math.floor(Math.random()*4)],
+      images: [],
+      created_at: new Date(Date.now() - Math.random()*24*60*60*1000).toISOString()
+    };
+    
+    if (offer.status === 'matched') {
+      offer.matched_with = uid('ngo');
+      offer.matched_at = new Date().toISOString();
+    }
+    
+    offer.risk_level = calcRisk(offer);
+    offers.push(offer);
+  }
+  return offers;
+}
+
+// ---------- Initial Data ----------
+const embeddedNGOs = generateNGOs(25);
+const embeddedOffers = generateOffers(65);
+
+const initialNGOs = load(LS_NGOS, embeddedNGOs);
+const initialOffers = load(LS_OFFERS, embeddedOffers);
+
+// Initialize sound manager when user interacts
+document.addEventListener('click', () => {
+  soundManager.init();
+}, { once: true });
+
+// ---------- Enhanced UI Components ----------
+function Icon({name, className = ""}) {
+  const icons = {
+    dashboard: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M3 13h8V3H3v10zM13 21h8V11h-8v10zM13 3v6h8V3h-8zM3 21h8v-6H3v6z"/>
+      </svg>
+    ),
+    offers: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M21 11.5V6a2 2 0 0 0-2-2h-5.5M3 12.5v5a2 2 0 0 0 2 2h5.5"/>
+      </svg>
+    ),
+    ngos: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4" strokeWidth="1.5"/>
+      </svg>
+    ),
+    risk: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M12 2v20M2 12h20"/>
+      </svg>
+    ),
+    import: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M12 3v12"/><path strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M8 11l4 4 4-4"/>
+      </svg>
+    ),
+    chat: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H8l-5 3V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    ),
+    impact: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+      </svg>
+    ),
+    settings: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+        <circle cx="12" cy="12" r="3" strokeWidth="1.5"/>
+      </svg>
+    ),
+    bell: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-5 5v-5zM9 17H4l5 5v-5z"/>
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M15 7h5l-5-5v5zM9 7H4l5-5v5z"/>
+      </svg>
+    ),
+    sun: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+      </svg>
+    ),
+    moon: (
+      <svg className={`sidebar-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+      </svg>
+    )
+  };
+  
+  return icons[name] || icons.import;
+}
+
+function Toast({message, type = 'info', onClose}) {
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      onClose();
+    }, 3000);
+    
+    return () => clearTimeout(timer);
+  }, [onClose]);
+  
+  const styles = {
+    success: 'bg-emerald-500 text-white',
+    error: 'bg-red-500 text-white',
+    warning: 'bg-amber-500 text-white',
+    info: 'bg-blue-500 text-white'
+  };
+  
+  return (
+    <div className={`fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg ${styles[type]} slide-in-right`}>
+      <div className="flex items-center gap-3">
+        <span>{message}</span>
+        <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
+      </div>
+    </div>
+  );
+}
+
+function NotificationBell({count, onClick}) {
+  return (
+    <button 
+      onClick={() => { soundManager.click(); onClick(); }} 
+      className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+    >
+      <Icon name="bell" className="text-gray-600 dark:text-gray-300" />
+      {count > 0 && (
+        <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center bounce-in">
+          {count > 9 ? '9+' : count}
+        </span>
+      )}
+    </button>
+  );
+}
+
+// Fixed StatCard with proper icon alignment
+function StatCard({title, value, hint, trend, onClick, icon, color = 'blue'}) {
+  const colors = {
+    blue: 'from-blue-500 to-cyan-500',
+    green: 'from-emerald-500 to-green-500',
+    orange: 'from-amber-500 to-orange-500',
+    purple: 'from-purple-500 to-pink-500'
+  };
+  
+  return (
+    <div 
+      className={`card p-6 rounded-2xl glass dark:bg-slate-800/80 dark:border-slate-700/50 cursor-pointer hover:shadow-xl transition-all duration-300 ${onClick ? 'cursor-pointer' : ''}`}
+      onClick={onClick}
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{title}</div>
+          <div className="text-3xl font-bold text-gray-900 dark:text-white stats-counter mb-2">{value}</div>
+          <div className="flex items-center gap-2">
+            {hint && <div className="text-xs text-gray-500 dark:text-gray-400">{hint}</div>}
+            {trend && (
+              <span className={`text-xs px-2 py-1 rounded-full ${
+                trend > 0 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+              }`}>
+                {trend > 0 ? '↗' : '↘'} {Math.abs(trend)}%
+              </span>
+            )}
+          </div>
+        </div>
+        {icon && (
+          <div className={`p-3 rounded-xl bg-gradient-to-r ${colors[color]} text-white flex items-center justify-center w-12 h-12`}>
+            <span className="text-lg">{icon}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ImpactMeter({impact}) {
+  const mealsSaved = impact.totalMealsSaved || 0;
+  const co2Saved = impact.co2Saved || 0;
+  
+  // Calculate progress towards goals
+  const weeklyGoal = 1000;
+  const monthlyGoal = 5000;
+  const weeklyProgress = Math.min((impact.mealsThisWeek || 0) / weeklyGoal * 100, 100);
+  const monthlyProgress = Math.min((impact.mealsThisMonth || 0) / monthlyGoal * 100, 100);
+  
+  return (
+    <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+      <h3 className="font-semibold text-lg mb-4 dark:text-white">Impact Dashboard</h3>
+      
+      <div className="grid md:grid-cols-2 gap-6 mb-6">
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-between text-sm mb-1 dark:text-gray-300">
+              <span>Meals Saved</span>
+              <span className="font-semibold">{mealsSaved.toLocaleString()}</span>
+            </div>
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div 
+                className="bg-gradient-to-r from-emerald-500 to-green-500 h-2 rounded-full progress-bar" 
+                style={{ width: `${Math.min(mealsSaved / 10000 * 100, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+          
+          <div>
+            <div className="flex justify-between text-sm mb-1 dark:text-gray-300">
+              <span>CO₂ Saved</span>
+              <span className="font-semibold">{co2Saved.toFixed(0)} kg</span>
+            </div>
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div 
+                className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full progress-bar" 
+                style={{ width: `${Math.min(co2Saved / 15000 * 100, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-between text-sm mb-1 dark:text-gray-300">
+              <span>Weekly Goal</span>
+              <span className="font-semibold">{Math.round(weeklyProgress)}%</span>
+            </div>
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div 
+                className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full progress-bar" 
+                style={{ width: `${weeklyProgress}%` }}
+              ></div>
+            </div>
+          </div>
+          
+          <div>
+            <div className="flex justify-between text-sm mb-1 dark:text-gray-300">
+              <span>Monthly Goal</span>
+              <span className="font-semibold">{Math.round(monthlyProgress)}%</span>
+            </div>
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div 
+                className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full progress-bar" 
+                style={{ width: `${monthlyProgress}%` }}
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-2 gap-4 text-center">
+        <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+          <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{impact.activeNGOs || 0}</div>
+          <div className="text-xs text-emerald-600 dark:text-emerald-400">Active NGOs</div>
+        </div>
+        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+          <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">{impact.totalDonors || 0}</div>
+          <div className="text-xs text-blue-600 dark:text-blue-400">Partner Donors</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Enhanced Data Import Modal ----------
+function DataImportModal({open, onClose, onImport}) {
+  const [fileInfo, setFileInfo] = React.useState(null);
+  const [rows, setRows] = React.useState([]);
+  const [headers, setHeaders] = React.useState([]);
+  const [target, setTarget] = React.useState('offers');
+  const [mapping, setMapping] = React.useState({});
+  const [preview, setPreview] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(()=>{ 
+    if (!open){ 
+      setFileInfo(null); 
+      setRows([]); 
+      setHeaders([]); 
+      setMapping({}); 
+      setPreview([]); 
+      setTarget('offers'); 
+      setLoading(false);
+    } 
+  }, [open]);
+
+  function suggest(headersLower, field){
+    const keywords = {
+      name:['name','organization','org','ngo','restaurant','vendor'],
+      contact_person:['contact','contact_person','manager','poc','contactname'],
+      phone:['phone','mobile','contact_number','telephone'],
+      email:['email','e-mail','mail'],
+      location:['location','city','address','area'],
+      capacity:['capacity','cap','portions','max'],
+      dietary_preferences:['diet','dietary','food_type','cuisine'],
+      title:['title','offer','description','food'],
+      donor_name:['donor','restaurant','vendor','source','name'],
+      quantity:['quantity','qty','portions','meals','count'],
+      cooked_time:['cooked','prepared','time'],
+      pickup_deadline:['pickup','deadline','pickup_time'],
+      packaging:['packaging','sealed','container','pack'],
+      status:['status'],
+      risk_level:['risk']
+    }[field] || [field];
+    
+    for (const kw of keywords){
+      for (let i=0;i<headersLower.length;i++){
+        if (headersLower[i].includes(kw)) return headers[i];
+      }
+    }
+    return '';
+  }
+
+  function handleFile(file){
+    if (!file) return;
+    
+    setLoading(true);
+    setFileInfo({name:file.name, size:file.size});
+    const lname = file.name.toLowerCase();
+    
+    if (lname.endsWith('.zip')){
+      JSZip.loadAsync(file).then(zip=>{
+        const files = Object.keys(zip.files).filter(n=>!zip.files[n].dir && n.toLowerCase().endsWith('.csv'));
+        if (!files.length) { 
+          soundManager.error();
+          setLoading(false);
+          return; 
+        }
+        
+        zip.files[files[0]].async('string').then(content=>{
+          Papa.parse(content, {
+            header:true, 
+            skipEmptyLines:true, 
+            complete:(res)=>{
+              setRows(res.data || []); 
+              setHeaders(res.meta && res.meta.fields ? res.meta.fields : Object.keys(res.data[0]||{}));
+              initMap(res.meta && res.meta.fields ? res.meta.fields : Object.keys(res.data[0]||{}));
+              soundManager.success();
+              setLoading(false);
+            },
+            error: () => {
+              soundManager.error();
+              setLoading(false);
+            }
+          });
+        });
+      }).catch(e=>{
+        soundManager.error();
+        setLoading(false);
+      });
+      return;
+    }
+    
+    Papa.parse(file, {
+      header:true, 
+      skipEmptyLines:true, 
+      complete:(res)=>{
+        setRows(res.data || []); 
+        setHeaders(res.meta && res.meta.fields ? res.meta.fields : Object.keys(res.data[0]||{}));
+        initMap(res.meta && res.meta.fields ? res.meta.fields : Object.keys(res.data[0]||{}));
+        soundManager.success();
+        setLoading(false);
+      }, 
+      error:(err)=> {
+        soundManager.error();
+        setLoading(false);
+      }
+    });
+  }
+
+  function initMap(hdrs){
+    const lower = hdrs.map(h=>String(h).toLowerCase());
+    const map = {};
+    const fields = target === 'ngos' ? 
+      ['name','contact_person','phone','email','location','capacity','dietary_preferences','service_radius','operating_hours','transportation','specialization','verified','total_received'] :
+      ['title','food_type','cuisine','quantity','cooked_time','pickup_deadline','donor_name','location','packaging','notes','status','risk_level'];
+    
+    fields.forEach(f => map[f] = {header: suggest(lower, f), def:''});
+    setMapping(map);
+  }
+
+  function updateMap(field, value, isDefault){
+    soundManager.click();
+    setMapping(prev => ({...prev, [field]: isDefault ? {header:'', def:value} : {header:value, def:''}}));
+  }
+
+  function buildPreview(){
+    soundManager.click();
+    const src = rows.slice(0,50);
+    if (!src.length) { 
+      soundManager.error();
+      return; 
+    }
+    
+    const mapped = src.map(row => {
+      if (target==='ngos'){
+        const obj = {};
+        for (const f in mapping){
+          const map = mapping[f];
+          const raw = map.header ? row[map.header] : (map.def || '');
+          if (f==='capacity') obj[f] = parseNum(raw) || 50;
+          else if (f==='verified') obj[f] = parseBool(raw);
+          else if (f==='dietary_preferences') obj[f] = parseArr(raw);
+          else if (f==='total_received') obj[f] = parseNum(raw) || 0;
+          else obj[f] = String(raw || '').trim();
+        }
+        obj.id = uid('ngo'); 
+        return obj;
+      } else {
+        const obj = {};
+        for (const f in mapping){
+          const map = mapping[f];
+          const raw = map.header ? row[map.header] : (map.def || '');
+          if (f==='quantity') obj[f] = parseNum(raw) || 10;
+          else if (f==='cooked_time') obj[f] = tryDate(raw) || new Date().toISOString();
+          else if (f==='pickup_deadline') obj[f] = tryDate(raw) || new Date(Date.now()+2*60*60*1000).toISOString();
+          else obj[f] = String(raw || '').trim();
+        }
+        obj.id = uid('offer'); 
+        obj.risk_level = obj.risk_level || calcRisk(obj); 
+        obj.status = obj.status || 'available';
+        return obj;
+      }
+    });
+    setPreview(mapped);
+    soundManager.success();
+  }
+
+  function doImport(){
+    soundManager.click();
+    if (!rows.length) { 
+      soundManager.error();
+      return; 
+    }
+    
+    const mappedAll = rows.map(row => {
+      if (target==='ngos'){
+        const obj = {};
+        for (const f in mapping){
+          const map = mapping[f];
+          const raw = map.header ? row[map.header] : (map.def || '');
+          if (f==='capacity') obj[f] = parseNum(raw) || 50;
+          else if (f==='verified') obj[f] = parseBool(raw);
+          else if (f==='dietary_preferences') obj[f] = parseArr(raw);
+          else if (f==='total_received') obj[f] = parseNum(raw) || 0;
+          else obj[f] = String(raw || '').trim();
+        }
+        obj.id = uid('ngo'); 
+        return {type:'ngo', data:obj};
+      } else {
+        const obj = {};
+        for (const f in mapping){
+          const map = mapping[f];
+          const raw = map.header ? row[map.header] : (map.def || '');
+          if (f==='quantity') obj[f] = parseNum(raw) || 10;
+          else if (f==='cooked_time') obj[f] = tryDate(raw) || new Date().toISOString();
+          else if (f==='pickup_deadline') obj[f] = tryDate(raw) || new Date(Date.now()+2*60*60*1000).toISOString();
+          else obj[f] = String(raw || '').trim();
+        }
+        obj.id = uid('offer'); 
+        obj.risk_level = obj.risk_level || calcRisk(obj); 
+        obj.status = obj.status || 'available';
+        return {type:'offer', data:obj};
+      }
+    });
+    
+    onImport(mappedAll);
+    soundManager.success();
+    onClose();
+  }
+
+  if (!open) return null;
+  
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose}></div>
+      <div className="relative w-full max-w-4xl bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-2xl overflow-auto" style={{maxHeight:'90vh'}}>
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Import Data</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300">Upload CSV or ZIP files and map columns</p>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors text-gray-500 dark:text-gray-400"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="space-y-6">
+          <div className="flex gap-4 items-center p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <div className="flex-1">
+              <input 
+                type="file" 
+                accept=".csv,.zip,.txt" 
+                onChange={(e)=> handleFile(e.target.files[0])}
+                className="w-full p-2 border rounded-lg dark:bg-gray-600 dark:border-gray-500 dark:text-white"
+                disabled={loading}
+              />
+              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {fileInfo ? `${fileInfo.name} (${(fileInfo.size/1024).toFixed(1)} KB)` : 'No file selected'}
+              </div>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <label className="text-sm text-gray-700 dark:text-gray-300">Target:</label>
+              <select 
+                value={target} 
+                onChange={(e)=> { 
+                  soundManager.click();
+                  setTarget(e.target.value); 
+                  if (headers.length) initMap(headers); 
+                }} 
+                className="p-2 border rounded-lg dark:bg-gray-600 dark:border-gray-500 dark:text-white"
+                disabled={loading}
+              >
+                <option value="offers">Food Offers</option>
+                <option value="ngos">NGO Partners</option>
+              </select>
+              
+              <button 
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                onClick={()=>{ 
+                  if (headers.length) initMap(headers); 
+                  soundManager.success();
+                }}
+                disabled={loading}
+              >
+                Auto-map
+              </button>
+              
+              <button 
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                onClick={buildPreview}
+                disabled={loading}
+              >
+                {loading ? 'Loading...' : 'Preview'}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-6">
+            <div className="glass p-4 rounded-xl dark:bg-slate-800/80 dark:border-slate-700/50">
+              <h4 className="font-semibold mb-3 dark:text-white">Detected Headers</h4>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Columns found in your file</div>
+              <div className="max-h-48 overflow-auto space-y-1">
+                {headers.length===0 ? 
+                  <div className="text-gray-400 text-center py-4">No headers detected yet</div> : 
+                  headers.map(h => (
+                    <div key={h} className="py-2 px-3 bg-white dark:bg-gray-700 rounded-lg border dark:border-gray-600 text-sm dark:text-white">
+                      {h}
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+            
+            <div className="glass p-4 rounded-xl dark:bg-slate-800/80 dark:border-slate-700/50">
+              <h4 className="font-semibold mb-3 dark:text-white">Field Mapping</h4>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Map CSV columns to app fields</div>
+              <div className="max-h-64 overflow-auto space-y-3">
+                {(target==='ngos' ? 
+                  ['name','contact_person','phone','email','location','capacity','dietary_preferences','service_radius','operating_hours','transportation','specialization','verified','total_received'] :
+                  ['title','food_type','cuisine','quantity','cooked_time','pickup_deadline','donor_name','location','packaging','notes','status','risk_level']
+                ).map(f => (
+                  <div key={f} className="p-3 bg-white dark:bg-gray-700 rounded-lg border dark:border-gray-600">
+                    <div className="text-sm font-medium mb-2 dark:text-white">{f.replace(/_/g, ' ').toUpperCase()}</div>
+                    <div className="flex gap-2">
+                      <select 
+                        className="p-2 border rounded-lg flex-1 text-sm dark:bg-gray-600 dark:border-gray-500 dark:text-white"
+                        value={mapping[f] && mapping[f].header ? mapping[f].header : ''} 
+                        onChange={(e)=> updateMap(f, e.target.value, false)}
+                        disabled={loading}
+                      >
+                        <option value="">-- select column --</option>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <input 
+                        className="p-2 border rounded-lg w-32 text-sm dark:bg-gray-600 dark:border-gray-500 dark:text-white" 
+                        placeholder="Default value" 
+                        value={mapping[f] ? mapping[f].def : ''} 
+                        onChange={(e)=> updateMap(f, e.target.value, true)}
+                        disabled={loading}
+                      />
+                    </div>
+                    <div className="text-xs text-gray-400 mt-1">
+                      Sample: {mapping[f] && mapping[f].header && rows[0] ? 
+                        String(rows[0][mapping[f].header]||'').slice(0,40) : 
+                        (mapping[f] && mapping[f].def ? String(mapping[f].def).slice(0,40) : '—')
+                      }
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {preview.length > 0 && (
+            <div className="glass p-4 rounded-xl dark:bg-slate-800/80 dark:border-slate-700/50">
+              <h4 className="font-semibold mb-3 dark:text-white">Preview (First {Math.min(preview.length, 20)} rows)</h4>
+              <div className="max-h-64 overflow-auto border rounded-lg bg-white dark:bg-gray-800">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 dark:bg-gray-700 sticky top-0">
+                    <tr>
+                      {Object.keys(preview[0]).slice(0,6).map(h=> 
+                        <th key={h} className="text-left p-3 border-b font-semibold dark:text-white dark:border-gray-600">{h}</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preview.slice(0,20).map((r,ri)=> 
+                      <tr key={ri} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700 dark:border-gray-600">
+                        {Object.keys(r).slice(0,6).map((k,ci)=> 
+                          <td key={ci} className="p-3 text-xs dark:text-gray-300">
+                            {typeof r[k] === 'object' ? 
+                              JSON.stringify(r[k]).slice(0,50) : 
+                              String(r[k]).slice(0,50)
+                            }
+                          </td>
+                        )}
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-600">
+            <button 
+              className="px-6 py-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button 
+              className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg hover:from-emerald-700 hover:to-green-700 transition-all shadow-lg"
+              onClick={doImport}
+              disabled={loading || preview.length === 0}
+            >
+              Import Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Enhanced List Components ----------
+function OfferList({offers, onOpen, onQuickMatch}) {
+  const avail = offers.filter(o=>o.status==='available');
+  
+  if (!avail.length) {
+    return (
+      <div className="p-8 glass rounded-2xl text-center dark:bg-slate-800/80 dark:border-slate-700/50">
+        <div className="text-gray-400 text-lg mb-2 dark:text-gray-500">No available offers</div>
+        <div className="text-sm text-gray-500 dark:text-gray-600">Check back later or add new offers</div>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="grid gap-4">
+      {avail.map(o => (
+        <div 
+          key={o.id} 
+          className="card p-5 rounded-xl glass flex justify-between items-start cursor-pointer group hover:border-emerald-200 dark:hover:border-emerald-800 border-2 border-transparent transition-all dark:bg-slate-800/80 dark:border-slate-700/50"
+          onClick={()=>{ soundManager.click(); onOpen(o); }}
+        >
+          <div className="flex-1">
+            <div className="flex items-start gap-3 mb-2">
+              <div className={`w-3 h-3 rounded-full mt-2 ${
+                o.risk_level==='high' ? 'bg-red-500 pulse-ring' : 
+                o.risk_level==='medium' ? 'bg-amber-500' : 'bg-emerald-500'
+              }`}></div>
+              <div>
+                <div className="font-semibold text-lg group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors dark:text-white">
+                  {o.title} 
+                  <span className="text-sm text-gray-500 ml-2 dark:text-gray-400">· {o.quantity} portions</span>
+                </div>
+                <div className="text-sm text-gray-600 mt-1 dark:text-gray-300">
+                  {o.donor_name} · {o.location}
+                </div>
+                <div className="text-xs text-gray-400 mt-2 dark:text-gray-500">
+                  Cooked: {new Date(o.cooked_time).toLocaleTimeString()} · 
+                  Pickup by: {new Date(o.pickup_deadline).toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-right flex flex-col items-end gap-2">
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+              o.risk_level==='low' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 
+              o.risk_level==='medium' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300' : 
+              'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${
+                o.risk_level==='low' ? 'bg-green-500' : 
+                o.risk_level==='medium' ? 'bg-yellow-500' : 'bg-red-500'
+              }`}></span>
+              {o.risk_level} risk
+            </div>
+            
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                soundManager.click();
+                onQuickMatch(o);
+              }}
+              className="px-3 py-1 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Quick Match
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NGOList({ngos, onEdit, onView}) {
+  if (!ngos.length) {
+    return (
+      <div className="p-8 glass rounded-2xl text-center dark:bg-slate-800/80 dark:border-slate-700/50">
+        <div className="text-gray-400 text-lg mb-2 dark:text-gray-500">No NGOs registered</div>
+        <div className="text-sm text-gray-500 dark:text-gray-600">Add NGOs to build your partner network</div>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="grid gap-4">
+      {ngos.map(n=>(
+        <div 
+          key={n.id} 
+          className="card p-5 rounded-xl glass flex justify-between items-center group hover:border-blue-200 dark:hover:border-blue-800 border-2 border-transparent transition-all dark:bg-slate-800/80 dark:border-slate-700/50"
+        >
+          <div className="flex items-start gap-4 flex-1">
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+              n.verified ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+            }`}>
+              {n.verified ? '✓' : '○'}
+            </div>
+            
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <div className="font-semibold text-lg group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors dark:text-white">
+                  {n.name}
+                </div>
+                {n.verified && (
+                  <span className="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full dark:bg-emerald-900/30 dark:text-emerald-400">
+                    Verified
+                  </span>
+                )}
+              </div>
+              
+              <div className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+                {n.contact_person || '—'} · {n.phone || '—'}
+              </div>
+              
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="px-2 py-1 bg-gray-100 rounded-full dark:bg-gray-700 dark:text-gray-300">
+                  📍 {n.location}
+                </span>
+                <span className="px-2 py-1 bg-gray-100 rounded-full dark:bg-gray-700 dark:text-gray-300">
+                  Capacity: {n.capacity || 'N/A'}
+                </span>
+                <span className="px-2 py-1 bg-gray-100 rounded-full dark:bg-gray-700 dark:text-gray-300">
+                  {n.specialization?.[0] || 'General'}
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex gap-2">
+            <button 
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              onClick={() => { soundManager.click(); onView(n); }}
+            >
+              View
+            </button>
+            <button 
+              className="px-4 py-2 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+              onClick={() => { soundManager.click(); onEdit(n); }}
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RiskPanel({offers, onOpen}) {
+  const counts = offers.reduce((acc,o)=> { 
+    acc[o.risk_level] = (acc[o.risk_level]||0)+1; 
+    return acc; 
+  }, {low:0, medium:0, high:0});
+  
+  const urgent = offers.filter(o=>o.risk_level==='high' && o.status==='available').slice(0,6);
+  
+  return (
+    <div className="grid lg:grid-cols-2 gap-6">
+      <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+        <h4 className="font-semibold text-lg mb-4 dark:text-white">Risk Distribution</h4>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+              <span className="font-medium dark:text-white">High Risk</span>
+            </div>
+            <span className="text-xl font-bold text-red-600 dark:text-red-400">{counts.high||0}</span>
+          </div>
+          
+          <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
+              <span className="font-medium dark:text-white">Medium Risk</span>
+            </div>
+            <span className="text-xl font-bold text-amber-600 dark:text-amber-400">{counts.medium||0}</span>
+          </div>
+          
+          <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+              <span className="font-medium dark:text-white">Low Risk</span>
+            </div>
+            <span className="text-xl font-bold text-green-600 dark:text-green-400">{counts.low||0}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+        <h4 className="font-semibold text-lg mb-4 text-red-600 dark:text-red-400">⚠️ Urgent Offers</h4>
+        {urgent.length===0 ? (
+          <div className="text-gray-500 text-center py-8 dark:text-gray-400">No urgent offers 🎉</div>
+        ) : (
+          <div className="space-y-3">
+            {urgent.map(o=>(
+              <div 
+                key={o.id} 
+                className="p-4 border border-red-200 bg-red-50 rounded-lg cursor-pointer hover:bg-red-100 transition-colors group dark:bg-red-900/20 dark:border-red-800 dark:hover:bg-red-900/30"
+                onClick={()=>{ soundManager.click(); onOpen(o); }}
+              >
+                <div className="font-medium group-hover:text-red-700 dark:group-hover:text-red-300 dark:text-white">{o.title}</div>
+                <div className="text-sm text-red-700 mt-1 dark:text-red-400">
+                  {o.quantity} portions · Pickup by {new Date(o.pickup_deadline).toLocaleTimeString()}
+                </div>
+                <div className="text-xs text-red-600 mt-2 dark:text-red-500">
+                  ⏰ {Math.round((new Date(o.pickup_deadline) - new Date())/(60*60*1000)*10)/10}h left
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Enhanced Modals ----------
+function Modal({open, title, onClose, children, size = 'lg'}){
+  if(!open) return null;
+  
+  const sizes = {
+    sm: 'max-w-md',
+    md: 'max-w-2xl', 
+    lg: 'max-w-3xl',
+    xl: 'max-w-4xl'
+  };
+  
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div 
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+        onClick={onClose}
+      ></div>
+      <div className={`relative w-full ${sizes[size]} bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-2xl overflow-auto fade-in`} style={{maxHeight:'90vh'}}>
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">{title}</h3>
+          <button 
+            onClick={onClose} 
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors text-gray-500 dark:text-gray-400"
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// Enhanced Offer Modal
+function OfferModal({offer, onClose, onPick, onMatch}) {
+  if (!offer) return null;
+  
+  const timeLeft = Math.round((new Date(offer.pickup_deadline) - new Date())/(60*60*1000)*10)/10;
+  
+  return (
+    <Modal open={!!offer} title={offer.title} onClose={onClose}>
+      <div className="space-y-6">
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="text-sm text-gray-600 dark:text-gray-300">Donor Information</div>
+              <div className="font-semibold mt-1 dark:text-white">{offer.donor_name}</div>
+              <div className="text-sm text-gray-600 mt-1 dark:text-gray-400">{offer.location}</div>
+              {offer.donor_phone && (
+                <div className="text-sm text-gray-600 dark:text-gray-400">📞 {offer.donor_phone}</div>
+              )}
+              {offer.donor_email && (
+                <div className="text-sm text-gray-600 dark:text-gray-400">✉️ {offer.donor_email}</div>
+              )}
+            </div>
+            
+            <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <div className="text-sm text-gray-600 dark:text-gray-300">Food Details</div>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Type</div>
+                  <div className="font-medium dark:text-white">{offer.food_type}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Cuisine</div>
+                  <div className="font-medium dark:text-white">{offer.cuisine}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Quantity</div>
+                  <div className="font-medium dark:text-white">{offer.quantity} portions</div>
+                </div>
+                <div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">Packaging</div>
+                  <div className="font-medium dark:text-white">{offer.packaging}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className={`p-4 rounded-lg ${
+              offer.risk_level === 'high' ? 'bg-red-50 border border-red-200 dark:bg-red-900/20 dark:border-red-800' :
+              offer.risk_level === 'medium' ? 'bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-800' :
+              'bg-green-50 border border-green-200 dark:bg-green-900/20 dark:border-green-800'
+            }`}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className={`w-3 h-3 rounded-full ${
+                  offer.risk_level === 'high' ? 'bg-red-500' :
+                  offer.risk_level === 'medium' ? 'bg-amber-500' : 'bg-green-500'
+                }`}></div>
+                <div className="text-sm font-semibold dark:text-white">Risk Assessment</div>
+              </div>
+              <div className={`font-bold text-lg ${
+                offer.risk_level === 'high' ? 'text-red-700 dark:text-red-400' :
+                offer.risk_level === 'medium' ? 'text-amber-700 dark:text-amber-400' : 'text-green-700 dark:text-green-400'
+              }`}>
+                {offer.risk_level.toUpperCase()} RISK
+              </div>
+              <div className="text-sm text-gray-600 mt-1 dark:text-gray-400">
+                {timeLeft > 0 ? `${timeLeft} hours until pickup deadline` : 'Pickup deadline passed'}
+              </div>
+            </div>
+            
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <div className="text-sm text-gray-600 dark:text-gray-300">Timeline</div>
+              <div className="space-y-2 mt-2">
+                <div className="flex justify-between text-sm dark:text-white">
+                  <span>Cooked:</span>
+                  <span>{new Date(offer.cooked_time).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm dark:text-white">
+                  <span>Pickup Deadline:</span>
+                  <span className="font-semibold">{new Date(offer.pickup_deadline).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm dark:text-white">
+                  <span>Created:</span>
+                  <span>{new Date(offer.created_at).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {offer.notes && (
+          <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div className="text-sm text-gray-600 mb-1 dark:text-gray-300">Additional Notes</div>
+            <div className="text-sm dark:text-white">{offer.notes}</div>
+          </div>
+        )}
+        
+        <div className="flex gap-3 pt-4 border-t dark:border-gray-600">
+          {offer.status!=='picked' && (
+            <button 
+              className="px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors shadow-lg"
+              onClick={()=>{ soundManager.success(); onPick(offer); }}
+            >
+              ✅ Mark as Picked
+            </button>
+          )}
+          <button 
+            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-lg"
+            onClick={()=>{ soundManager.click(); onMatch(offer); }}
+            >
+            🔍 Find Matching NGO
+          </button>
+          <button 
+            className="px-6 py-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ml-auto dark:text-white dark:border-gray-600"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// Enhanced NGO Modal
+function NGOForm({open, onClose, onSave, editing}) {
+  const [form, setForm] = React.useState(editing || {
+    name:'',
+    contact_person:'',
+    phone:'',
+    email:'',
+    location:'',
+    address: '',
+    capacity: 50,
+    dietary_preferences: [],
+    service_radius: 10,
+    operating_hours: '9:00 - 18:00',
+    transportation: 'own_vehicle',
+    specialization: ['general_community'],
+    verified: false
+  });
+  
+  React.useEffect(()=> {
+    setForm(editing || {
+      name:'',
+      contact_person:'',
+      phone:'',
+      email:'',
+      location:'',
+      address: '',
+      capacity: 50,
+      dietary_preferences: [],
+      service_radius: 10,
+      operating_hours: '9:00 - 18:00',
+      transportation: 'own_vehicle',
+      specialization: ['general_community'],
+      verified: false
+    });
+  }, [editing, open]);
+
+  if (!open) return null;
+  
+  return (
+    <Modal open={open} title={editing?'Edit NGO':'Add New NGO'} onClose={onClose} size="md">
+      <form onSubmit={(e)=>{ e.preventDefault(); soundManager.success(); onSave(form); }}>
+        <div className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Organization Name *</label>
+              <input 
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="Enter organization name"
+                value={form.name} 
+                onChange={(e)=>setForm({...form,name:e.target.value})} 
+                required 
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Contact Person</label>
+              <input 
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="Contact person name"
+                value={form.contact_person} 
+                onChange={(e)=>setForm({...form,contact_person:e.target.value})} 
+              />
+            </div>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Phone</label>
+              <input 
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="Phone number"
+                value={form.phone} 
+                onChange={(e)=>setForm({...form,phone:e.target.value})} 
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+              <input 
+                type="email"
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="Email address"
+                value={form.email} 
+                onChange={(e)=>setForm({...form,email:e.target.value})} 
+              />
+            </div>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location *</label>
+              <input 
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="City"
+                value={form.location} 
+                onChange={(e)=>setForm({...form,location:e.target.value})} 
+                required
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Service Radius (km)</label>
+              <input 
+                type="number"
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                value={form.service_radius} 
+                onChange={(e)=>setForm({...form,service_radius:parseInt(e.target.value)})} 
+              />
+            </div>
+          </div>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Address</label>
+            <textarea 
+              rows="2"
+              className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              placeholder="Full address"
+              value={form.address} 
+              onChange={(e)=>setForm({...form,address:e.target.value})} 
+            />
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Capacity (meals/day)</label>
+              <input 
+                type="number"
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                value={form.capacity} 
+                onChange={(e)=>setForm({...form,capacity:parseInt(e.target.value)})} 
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Operating Hours</label>
+              <input 
+                className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                placeholder="e.g., 9:00 - 18:00"
+                value={form.operating_hours} 
+                onChange={(e)=>setForm({...form,operating_hours:e.target.value})} 
+              />
+            </div>
+          </div>
+          
+          <div className="flex gap-4 items-center">
+            <label className="flex items-center gap-2">
+              <input 
+                type="checkbox" 
+                checked={form.verified} 
+                onChange={(e)=>setForm({...form,verified:e.target.checked})} 
+                className="rounded focus:ring-blue-500 dark:bg-gray-700"
+              />
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Verified Organization</span>
+            </label>
+          </div>
+          
+          <div className="flex justify-end gap-3 pt-6 border-t dark:border-gray-600">
+            <button 
+              type="button" 
+              className="px-6 py-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit"
+              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg"
+            >
+              {editing ? 'Update NGO' : 'Add NGO'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// NGO Detail Modal
+function NGODetailModal({ngo, open, onClose}) {
+  if (!open || !ngo) return null;
+  
+  return (
+    <Modal open={open} title={ngo.name} onClose={onClose} size="md">
+      <div className="space-y-6">
+        <div className="flex items-start gap-4">
+          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-2xl ${
+            ngo.verified ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+          }`}>
+            {ngo.verified ? '✓' : '○'}
+          </div>
+          
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-1">
+              <h4 className="text-xl font-bold dark:text-white">{ngo.name}</h4>
+              {ngo.verified && (
+                <span className="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full dark:bg-emerald-900/30 dark:text-emerald-400">
+                  Verified
+                </span>
+              )}
+            </div>
+            <p className="text-gray-600 dark:text-gray-300">{ngo.specialization?.[0] || 'General Community Service'}</p>
+          </div>
+        </div>
+        
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div>
+              <h5 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">Contact Information</h5>
+              <div className="space-y-2 text-sm">
+                {ngo.contact_person && (
+                  <div className="flex items-center gap-2 dark:text-gray-300">
+                    <span className="text-gray-500">👤</span>
+                    <span>{ngo.contact_person}</span>
+                  </div>
+                )}
+                {ngo.phone && (
+                  <div className="flex items-center gap-2 dark:text-gray-300">
+                    <span className="text-gray-500">📞</span>
+                    <span>{ngo.phone}</span>
+                  </div>
+                )}
+                {ngo.email && (
+                  <div className="flex items-center gap-2 dark:text-gray-300">
+                    <span className="text-gray-500">✉️</span>
+                    <span>{ngo.email}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            <div>
+              <h5 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">Location</h5>
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2 dark:text-gray-300">
+                  <span className="text-gray-500">📍</span>
+                  <span>{ngo.location}</span>
+                </div>
+                {ngo.address && (
+                  <div className="text-gray-600 dark:text-gray-400">{ngo.address}</div>
+                )}
+                <div className="text-gray-500 dark:text-gray-400">Service radius: {ngo.service_radius} km</div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <h5 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">Capacity & Operations</h5>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between dark:text-gray-300">
+                  <span className="text-gray-500">Daily Capacity:</span>
+                  <span className="font-semibold">{ngo.capacity} meals</span>
+                </div>
+                <div className="flex justify-between dark:text-gray-300">
+                  <span className="text-gray-500">Total Received:</span>
+                  <span className="font-semibold">{ngo.total_received || 0} meals</span>
+                </div>
+                <div className="flex justify-between dark:text-gray-300">
+                  <span className="text-gray-500">Operating Hours:</span>
+                  <span>{ngo.operating_hours}</span>
+                </div>
+                <div className="flex justify-between dark:text-gray-300">
+                  <span className="text-gray-500">Transportation:</span>
+                  <span className="capitalize">{ngo.transportation?.replace('_', ' ')}</span>
+                </div>
+              </div>
+            </div>
+            
+            {ngo.dietary_preferences && ngo.dietary_preferences.length > 0 && (
+              <div>
+                <h5 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">Dietary Preferences</h5>
+                <div className="flex flex-wrap gap-1">
+                  {ngo.dietary_preferences.map(pref => (
+                    <span key={pref} className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full capitalize dark:bg-blue-900/30 dark:text-blue-400">
+                      {pref.replace('_', ' ')}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <div className="flex justify-end gap-3 pt-6 border-t dark:border-gray-600">
+          <button 
+            className="px-6 py-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ---------- Enhanced WhatsApp Simulator ----------
+function WhatsAppSim({onCreate}) {
+  const [text, setText] = React.useState('');
+  const [isTyping, setIsTyping] = React.useState(false);
+  
+  const samples = [
+    "We have 30 veg biryani portions cooked at 12:30, pickup till 4 PM, near Jubilee Hills. From Hotel Taj.",
+    "25 paneer meals ready from Hotel Taj, sealed containers, pickup by 6 PM, Banjara Hills",
+    "Fresh salad bowls x15 from Green Cafe, vegan, expires in 2 hours, pickup at MG Road",
+    "50 mixed meals available from Corporate Canteen, pickup within 3 hours, HITEC City"
+  ];
+  
+  function parseMsg(txt){
+    const out = { 
+      title: txt.slice(0,80), 
+      donor_name:'Unknown', 
+      quantity:10, 
+      food_type:'mixed', 
+      packaging:'sealed', 
+      location:'Unknown',
+      notes: txt
+    };
+    
+    const q = txt.match(/(\d+)\s*(?:portions|meals|plates|bowls|x)/i); 
+    if (q) out.quantity = parseInt(q[1]);
+    
+    const from = txt.match(/from\s+([\w\s&\-\.\']+?)(?:,|\.|$)/i); 
+    if (from) out.donor_name = from[1].trim();
+    
+    if (/sealed/i.test(txt)) out.packaging='sealed_containers'; 
+    if (/open/i.test(txt)) out.packaging='open_plates';
+    
+    const loc = txt.match(/near\s+([\w\s\-\.,&]+)/i) || txt.match(/at\s+([\w\s\-\.,&]+)/i); 
+    if (loc) out.location = loc[1].split(/[.,]/)[0].trim();
+    
+    out.cooked_time = new Date().toISOString(); 
+    out.pickup_deadline = new Date(Date.now()+2*60*60*1000).toISOString();
+    out.donor_phone = '9' + Math.floor(600000000 + Math.random()*300000000);
+    out.risk_level = calcRisk(out);
+    
+    return out;
+  }
+  
+  const handleCreate = () => {
+    setIsTyping(true);
+    soundManager.click();
+    
+    setTimeout(() => {
+      const o = parseMsg(text || samples[0]);
+      onCreate({
+        ...o, 
+        id: uid('offer'),
+        created_at: new Date().toISOString()
+      });
+      setText('');
+      setIsTyping(false);
+      soundManager.success();
+    }, 1000);
+  };
+  
+  return (
+    <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center dark:bg-green-900/30">
+          <span className="text-2xl">📱</span>
+        </div>
+        <div>
+          <h3 className="font-semibold text-lg dark:text-white">WhatsApp Donor Portal</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Simulate donor messages</p>
+        </div>
+      </div>
+      
+      <div className="space-y-4">
+        <div className="relative">
+          <textarea 
+            rows="4" 
+            className="w-full p-4 border rounded-2xl focus:ring-2 focus:ring-green-500 focus:border-green-500 resize-none dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+            placeholder="Paste message from donor..."
+            value={text} 
+            onChange={(e)=>setText(e.target.value)}
+            disabled={isTyping}
+          />
+          {isTyping && (
+            <div className="absolute inset-0 bg-white/80 dark:bg-gray-800/80 rounded-2xl flex items-center justify-center">
+              <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                </div>
+                Processing message...
+              </div>
+            </div>
+          )}
+        </div>
+        
+        <div className="flex gap-3">
+          <button 
+            className="px-6 py-3 bg-green-600 text-white rounded-2xl hover:bg-green-700 transition-colors shadow-lg flex items-center gap-2"
+            onClick={handleCreate}
+            disabled={isTyping}
+          >
+            <span>📨</span>
+            {isTyping ? 'Processing...' : 'Parse & Add Offer'}
+          </button>
+          
+          <button 
+            className="px-4 py-3 border rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+            onClick={()=>setText('')}
+            disabled={isTyping}
+          >
+            Clear
+          </button>
+        </div>
+        
+        <div>
+          <div className="text-sm text-gray-600 dark:text-gray-300 mb-2">Sample messages:</div>
+          <div className="grid gap-2">
+            {samples.map((s, i) => (
+              <button 
+                key={i}
+                className="p-3 bg-white border rounded-xl text-left hover:border-green-300 transition-colors text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:border-green-700"
+                onClick={() => {
+                  soundManager.click();
+                  setText(s);
+                }}
+                disabled={isTyping}
+              >
+                {s.slice(0,60)}...
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Settings Panel ----------
+function SettingsPanel({open, onClose, onSoundToggle, soundEnabled, onDarkModeToggle, darkMode}) {
+  if (!open) return null;
+  
+  return (
+    <Modal open={open} title="Settings" onClose={onClose} size="md">
+      <div className="space-y-6">
+        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+          <h4 className="font-semibold mb-3 dark:text-white">Appearance</h4>
+          <div className="space-y-3">
+            <label className="flex items-center justify-between cursor-pointer">
+              <div>
+                <div className="font-medium dark:text-gray-300">Dark Mode</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</div>
+              </div>
+              <div 
+                className={`w-12 h-6 rounded-full transition-colors ${
+                  darkMode ? 'bg-emerald-500' : 'bg-gray-300'
+                }`}
+                onClick={onDarkModeToggle}
+              >
+                <div 
+                  className={`w-5 h-5 bg-white rounded-full transform transition-transform ${
+                    darkMode ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                  style={{ marginTop: 2 }}
+                ></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+          <h4 className="font-semibold mb-3 dark:text-white">Sound & Notifications</h4>
+          <div className="space-y-3">
+            <label className="flex items-center justify-between cursor-pointer">
+              <div>
+                <div className="font-medium dark:text-gray-300">Sound Effects</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Play sounds for interactions</div>
+              </div>
+              <div 
+                className={`w-12 h-6 rounded-full transition-colors ${
+                  soundEnabled ? 'bg-emerald-500' : 'bg-gray-300'
+                }`}
+                onClick={onSoundToggle}
+              >
+                <div 
+                  className={`w-5 h-5 bg-white rounded-full transform transition-transform ${
+                    soundEnabled ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                  style={{ marginTop: 2 }}
+                ></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        
+        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+          <h4 className="font-semibold mb-3 dark:text-white">Data Management</h4>
+          <div className="space-y-2 text-sm dark:text-gray-300">
+            <div className="flex justify-between">
+              <span>Local Storage Usage</span>
+              <span className="text-gray-600 dark:text-gray-400">~{Math.round(JSON.stringify(localStorage).length / 1024)} KB</span>
+            </div>
+          </div>
+        </div>
+        
+        <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-600">
+          <button 
+            className="px-6 py-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-white dark:border-gray-600"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ---------- Main App Component ----------
+function App() {
+  const [showLanding, setShowLanding] = React.useState(true);
+  const [darkMode, setDarkMode] = React.useState(() => load(LS_DARK_MODE, false));
+
+  // Apply dark mode on initial load
+  React.useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    save(LS_DARK_MODE, darkMode);
+  }, [darkMode]);
+
+  if (showLanding) {
+    return <LandingPage onGetStarted={() => setShowLanding(false)} />;
+  }
+
+  return <FoodRescueApp darkMode={darkMode} setDarkMode={setDarkMode} />;
+}
+
+// ---------- Food Rescue Main Application ----------
+function FoodRescueApp({ darkMode, setDarkMode }) {
+  const [offers, setOffers] = React.useState(()=> initialOffers);
+  const [ngos, setNGOs] = React.useState(()=> initialNGOs);
+  const [impact, setImpact] = React.useState(() => load(LS_IMPACT, {
+    totalMealsSaved: 0,
+    co2Saved: 0,
+    mealsThisWeek: 0,
+    mealsThisMonth: 0,
+    activeNGOs: 0,
+    totalDonors: 0,
+    history: []
+  }));
+  
+  const [view, setView] = React.useState('dashboard');
+  const [selectedOffer, setSelectedOffer] = React.useState(null);
+  const [selectedNGO, setSelectedNGO] = React.useState(null);
+  const [ngoModalOpen, setNgoModalOpen] = React.useState(false);
+  const [editingNgo, setEditingNgo] = React.useState(null);
+  const [importOpen, setImportOpen] = React.useState(false);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [toasts, setToasts] = React.useState([]);
+  const [soundEnabled, setSoundEnabled] = React.useState(true);
+  const [notifications, setNotifications] = React.useState([
+    { id: 1, type: 'info', message: 'Welcome to Food Rescue!', read: false, timestamp: new Date() }
+  ]);
+
+  React.useEffect(()=> {
+    save(LS_OFFERS, offers);
+    // Update impact stats based on current data
+    const newImpact = {
+      ...impact,
+      activeNGOs: ngos.length,
+      totalDonors: [...new Set(offers.map(o => o.donor_name))].length
+    };
+    setImpact(newImpact);
+    save(LS_IMPACT, newImpact);
+  }, [offers]);
+
+  React.useEffect(()=> {
+    save(LS_NGOS, ngos);
+    const newImpact = {
+      ...impact,
+      activeNGOs: ngos.length
+    };
+    setImpact(newImpact);
+    save(LS_IMPACT, newImpact);
+  }, [ngos]);
+
+  // Initialize sound manager
+  React.useEffect(() => {
+    soundManager.init();
+    soundManager.enabled = soundEnabled;
+  }, [soundEnabled]);
+
+  function addToast(message, type = 'info') {
+    const id = uid('toast');
+    setToasts(prev => [...prev, { id, message, type }]);
+    
+    if (type === 'success') {
+      soundManager.success();
+    } else if (type === 'error') {
+      soundManager.error();
+    } else {
+      soundManager.notification();
+    }
+    
+    // Auto-remove toast after 3 seconds
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 3000);
+  }
+
+  function addNotification(message, type = 'info') {
+    const id = uid('notification');
+    const newNotification = {
+      id,
+      type,
+      message,
+      read: false,
+      timestamp: new Date()
+    };
+    
+    setNotifications(prev => [newNotification, ...prev]);
+    soundManager.notification();
+  }
+
+  function addOffer(o){ 
+    setOffers(prev=> [o, ...prev]); 
+    addToast('New food offer added successfully!', 'success');
+    addNotification(`New offer: ${o.title}`, 'info');
+    setView('offers'); 
+  }
+
+  function markPicked(o){ 
+    setOffers(prev => prev.map(p => p.id===o.id ? {...p, status:'picked'} : p)); 
+    addToast('Offer marked as picked!', 'success');
+    addNotification(`Offer picked: ${o.title}`, 'success');
+    setSelectedOffer(null); 
+  }
+
+  function addOrUpdateNgo(n){
+    if (n.id) { 
+      setNGOs(prev => prev.map(p => p.id===n.id ? {...p,...n} : p)); 
+      addToast('NGO updated successfully!', 'success');
+    } else { 
+      setNGOs(prev => [{...n, id: uid('ngo'), joined_date: new Date().toISOString()}, ...prev]); 
+      addToast('NGO added to network!', 'success');
+      addNotification(`New NGO joined: ${n.name}`, 'info');
+      
+      // Track impact
+      const newImpact = trackImpact('ngo_added', {});
+      setImpact(newImpact);
+    }
+    
+    setNgoModalOpen(false); 
+    setEditingNgo(null);
+  }
+
+  // Enhanced matching algorithm
+  function quickMatch(offer){
+    soundManager.click();
+    
+    let candidates = ngos.filter(n => 
+      (n.location||'').toLowerCase().includes((offer.location||'').toLowerCase()) ||
+      (offer.location||'').toLowerCase().includes((n.location||'').toLowerCase())
+    );
+    
+    if (!candidates.length) candidates = ngos.slice();
+    
+    // Filter by dietary preferences
+    const dietaryMatch = candidates.filter(n => 
+      (n.dietary_preferences||[]).includes(offer.food_type) ||
+      (n.dietary_preferences||[]).includes('mixed') ||
+      (offer.food_type === 'vegetarian' && !(n.dietary_preferences||[]).includes('non_vegetarian'))
+    );
+    
+    if (dietaryMatch.length) candidates = dietaryMatch;
+    
+    // Filter by capacity
+    const capacityMatch = candidates.filter(n => (n.capacity||0) >= (offer.quantity||0));
+    if (capacityMatch.length) candidates = capacityMatch;
+    
+    // Prefer verified NGOs
+    const verifiedMatch = candidates.filter(n => n.verified);
+    if (verifiedMatch.length) candidates = verifiedMatch;
+    
+    // Prefer NGOs with own transportation
+    const transportMatch = candidates.filter(n => n.transportation === 'own_vehicle');
+    if (transportMatch.length) candidates = transportMatch;
+    
+    // Sort by capacity (descending)
+    candidates.sort((a,b)=>(b.capacity||0)-(a.capacity||0));
+    
+    const ngo = candidates[0];
+    
+    if (!ngo) { 
+      addToast('No suitable NGO match found', 'error');
+      return; 
+    }
+    
+    // Update NGO capacity and stats
+    setNGOs(prev => prev.map(n => 
+      n.id===ngo.id ? {
+        ...n, 
+        capacity: Math.max(0, (n.capacity||0) - (offer.quantity||0)), 
+        total_received: (n.total_received||0) + (offer.quantity||0)
+      } : n
+    ));
+    
+    // Update offer status
+    setOffers(prev => prev.map(o => 
+      o.id===offer.id ? {
+        ...o, 
+        status:'matched', 
+        matched_with: ngo.id,
+        matched_at: new Date().toISOString()
+      } : o
+    ));
+    
+    // Track impact
+    const newImpact = trackImpact('offer_matched', {
+      quantity: offer.quantity,
+      ngoName: ngo.name,
+      donorName: offer.donor_name
+    });
+    setImpact(newImpact);
+    
+    addToast(`Matched with ${ngo.name}!`, 'success');
+    addNotification(`Matched: ${offer.title} with ${ngo.name}`, 'success');
+    setSelectedOffer(null);
+  }
+
+  function handleImport(mappedRows){
+    const newOffers = mappedRows
+      .filter(r=> r.type==='offer')
+      .map(r=> ({
+        ...r.data, 
+        id: uid('offer'), 
+        risk_level: r.data.risk_level || calcRisk(r.data), 
+        status: r.data.status || 'available',
+        created_at: new Date().toISOString()
+      }));
+      
+    const newNgos = mappedRows
+      .filter(r=> r.type==='ngo')
+      .map(r=> ({
+        ...r.data, 
+        id: uid('ngo'),
+        joined_date: new Date().toISOString()
+      }));
+    
+    if (newOffers.length) { 
+      setOffers(prev=> [...newOffers, ...prev]); 
+      addToast(`Imported ${newOffers.length} food offers`, 'success');
+      setView('offers'); 
+    }
+    
+    if (newNgos.length) { 
+      setNGOs(prev=> [...newNgos, ...prev]); 
+      addToast(`Imported ${newNgos.length} NGOs`, 'success');
+      setView('ngos'); 
+    }
+  }
+
+  function clearLocalData(){
+    if (window.confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+      localStorage.removeItem(LS_OFFERS);
+      localStorage.removeItem(LS_NGOS);
+      localStorage.removeItem(LS_IMPACT);
+      
+      setOffers(embeddedOffers);
+      setNGOs(embeddedNGOs);
+      setImpact({
+        totalMealsSaved: 0,
+        co2Saved: 0,
+        mealsThisWeek: 0,
+        mealsThisMonth: 0,
+        activeNGOs: embeddedNGOs.length,
+        totalDonors: [...new Set(embeddedOffers.map(o => o.donor_name))].length,
+        history: []
+      });
+      
+      addToast('Reset to sample data', 'success');
+    }
+  }
+
+  function markNotificationsRead() {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  }
+
+  function toggleDarkMode() {
+    setDarkMode(!darkMode);
+    addToast(`${!darkMode ? 'Dark' : 'Light'} mode enabled`, 'success');
+  }
+
+  // Stats calculations
+  const activeOffers = offers.filter(o=> o.status==='available').length;
+  const totalPortions = offers.reduce((s,o)=> s + (o.quantity||0), 0);
+  const matchedOffers = offers.filter(o=> o.status==='matched').length;
+  const highRiskOffers = offers.filter(o=> o.risk_level==='high' && o.status==='available').length;
+  const totalNGOs = ngos.length;
+  const unreadNotifications = notifications.filter(n => !n.read).length;
+
+  return (
+    <div className="min-h-screen flex flex-col md:flex-row gap-6 p-4 md:p-8 bg-gradient-to-br from-emerald-50 via-amber-50 to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
+      {/* Sidebar */}
+      <aside className="md:w-80 glass p-6 rounded-3xl shadow-xl dark:bg-slate-800/80 dark:border-slate-700/50">
+        <div className="hidden md:block mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-12 h-12 bg-gradient-to-r from-emerald-500 to-green-500 rounded-2xl flex items-center justify-center text-white font-bold text-xl">
+              🍛
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">Food Rescue</h1>
+              <p className="text-xs text-gray-600 dark:text-gray-400">Saving food, nourishing communities</p>
+            </div>
+          </div>
+        </div>
+        
+        <nav className="flex flex-col gap-1 mb-8">
+          {[
+            { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+            { id: 'offers', label: 'Food Offers', icon: 'offers' },
+            { id: 'ngos', label: 'NGO Network', icon: 'ngos' },
+            { id: 'risk', label: 'Risk Monitor', icon: 'risk' },
+            { id: 'impact', label: 'Impact', icon: 'impact' },
+            { id: 'whatsapp', label: 'Donor Portal', icon: 'chat' }
+          ].map(item => (
+            <button 
+              key={item.id}
+              onClick={() => { soundManager.click(); setView(item.id); }}
+              className={`nav-item w-full flex items-center gap-4 p-3 rounded-xl transition-all ${
+                view===item.id ? 
+                'bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-lg' : 
+                'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
+              }`}
+            >
+              <Icon name={item.icon} className={view===item.id ? 'text-white' : 'text-gray-600 dark:text-gray-400'} />
+              <span className="font-medium">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        
+        <div className="space-y-3 hidden md:block">
+          <button 
+            className="w-full flex items-center gap-3 p-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-lg"
+            onClick={() => { soundManager.click(); setImportOpen(true); }}
+          >
+            <Icon name="import" className="text-white" />
+            <span className="font-medium">Import Data</span>
+          </button>
+          
+          <div className="grid grid-cols-2 gap-2">
+            <button 
+              className="p-3 rounded-xl bg-white border hover:bg-gray-50 transition-colors text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600"
+              onClick={clearLocalData}
+            >
+              Reset Data
+            </button>
+            <button 
+              className="p-3 rounded-xl bg-white border hover:bg-gray-50 transition-colors text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:hover:bg-gray-600"
+              onClick={() => { soundManager.click(); setSettingsOpen(true); }}
+            >
+              Settings
+            </button>
+          </div>
+
+          <button 
+            className="w-full flex items-center gap-3 p-3 rounded-xl bg-gray-800 text-white hover:bg-gray-900 transition-colors dark:bg-gray-700 dark:hover:bg-gray-600"
+            onClick={toggleDarkMode}
+          >
+            {darkMode ? (
+              <>
+                <Icon name="sun" className="text-white" />
+                <span className="font-medium">Light Mode</span>
+              </>
+            ) : (
+              <>
+                <Icon name="moon" className="text-white" />
+                <span className="font-medium">Dark Mode</span>
+              </>
+            )}
+          </button>
+        </div>
+        
+        <div className="mt-8 p-4 bg-gray-50 dark:bg-gray-700 rounded-xl hidden md:block">
+          <div className="text-xs text-gray-600 dark:text-gray-400 mb-2">Quick Stats</div>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between dark:text-gray-300">
+              <span>Active Offers</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{activeOffers}</span>
+            </div>
+            <div className="flex justify-between dark:text-gray-300">
+              <span>Portions Today</span>
+              <span className="font-semibold text-blue-600 dark:text-blue-400">{totalPortions}</span>
+            </div>
+            <div className="flex justify-between dark:text-gray-300">
+              <span>Partner NGOs</span>
+              <span className="font-semibold text-purple-600 dark:text-purple-400">{totalNGOs}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        <header className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+              {view === 'dashboard' && 'Dashboard'}
+              {view === 'offers' && 'Food Offers'}
+              {view === 'ngos' && 'NGO Network'}
+              {view === 'risk' && 'Risk Monitor'}
+              {view === 'impact' && 'Impact Dashboard'}
+              {view === 'whatsapp' && 'Donor Portal'}
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400">
+              {view === 'dashboard' && 'Monitor food rescue operations in real-time'}
+              {view === 'offers' && 'Manage available food donations'}
+              {view === 'ngos' && 'Coordinate with partner organizations'}
+              {view === 'risk' && 'Prioritize urgent food rescues'}
+              {view === 'impact' && 'Track your environmental and social impact'}
+              {view === 'whatsapp' && 'Simulate donor communications'}
+            </p>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <NotificationBell 
+              count={unreadNotifications} 
+              onClick={markNotificationsRead}
+            />
+            
+            <div className="hidden md:flex items-center gap-3">
+              <button 
+                className="px-4 py-2 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm dark:text-white dark:border-gray-600"
+                onClick={() => { soundManager.click(); setImportOpen(true); }}
+              >
+                Import Data
+              </button>
+              <button 
+                className="px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg hover:from-emerald-700 hover:to-green-700 transition-all shadow-lg"
+                onClick={() => { 
+                  soundManager.click(); 
+                  if (view === 'offers') {
+                    setView('whatsapp');
+                  } else if (view === 'ngos') {
+                    setEditingNgo(null);
+                    setNgoModalOpen(true);
+                  } else {
+                    setView('whatsapp');
+                  }
+                }}
+              >
+                {view === 'offers' && 'Add Offer'}
+                {view === 'ngos' && 'Add NGO'}
+                {!['offers', 'ngos'].includes(view) && 'Quick Action'}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Dashboard View */}
+        {view==='dashboard' && (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <StatCard 
+                title="Active Offers" 
+                value={activeOffers} 
+                hint="Available for rescue"
+                trend={5.2}
+                onClick={()=>setView('offers')}
+                icon="🍛"
+                color="green"
+              />
+              <StatCard 
+                title="Portions Today" 
+                value={totalPortions} 
+                hint="Meals available"
+                trend={12.8}
+                icon="📦"
+                color="blue"
+              />
+              <StatCard 
+                title="High Risk" 
+                value={highRiskOffers} 
+                hint="Urgent attention needed"
+                trend={-2.1}
+                onClick={()=>setView('risk')}
+                icon="⚠️"
+                color="orange"
+              />
+              <StatCard 
+                title="Partner NGOs" 
+                value={totalNGOs} 
+                hint="Active organizations"
+                trend={8.5}
+                onClick={()=>setView('ngos')}
+                icon="🤝"
+                color="purple"
+              />
+            </div>
+
+            <div className="grid lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-8">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-semibold dark:text-white">Recent Food Offers</h3>
+                    <button 
+                      className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                      onClick={()=>setView('offers')}
+                    >
+                      View All
+                    </button>
+                  </div>
+                  <div className="glass p-4 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+                    <OfferList 
+                      offers={offers.slice(0, 5)} 
+                      onOpen={(o)=> setSelectedOffer(o)}
+                      onQuickMatch={quickMatch}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-semibold dark:text-white">Donor Portal</h3>
+                    <button 
+                      className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                      onClick={()=>setView('whatsapp')}
+                    >
+                      Open Portal
+                    </button>
+                  </div>
+                  <WhatsAppSim onCreate={addOffer} />
+                </div>
+              </div>
+
+              <div className="space-y-8">
+                <ImpactMeter impact={impact} />
+                
+                <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+                  <h3 className="font-semibold text-lg mb-4 dark:text-white">Recent Activity</h3>
+                  <div className="space-y-3">
+                    {offers.filter(o => o.status === 'matched').slice(0, 3).map(offer => (
+                      <div key={offer.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                        <div className="font-medium text-sm dark:text-white">🎉 Matched: {offer.title}</div>
+                        <div className="text-xs text-green-600 dark:text-green-400 mt-1">
+                          {offer.quantity} portions · {new Date(offer.matched_at).toLocaleDateString()}
+                        </div>
+                      </div>
+                    ))}
+                    {offers.filter(o => o.status === 'matched').length === 0 && (
+                      <div className="text-center text-gray-500 dark:text-gray-400 py-4">
+                        No recent matches
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Other Views */}
+        {view==='offers' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-2xl font-semibold dark:text-white">Food Offers</h3>
+              <button 
+                className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-lg hover:from-emerald-700 hover:to-green-700 transition-all shadow-lg"
+                onClick={() => setView('whatsapp')}
+              >
+                + Add New Offer
+              </button>
+            </div>
+            <OfferList 
+              offers={offers} 
+              onOpen={(o)=> setSelectedOffer(o)}
+              onQuickMatch={quickMatch}
+            />
+          </div>
+        )}
+
+        {view==='ngos' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-2xl font-semibold dark:text-white">NGO Network</h3>
+              <button 
+                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg"
+                onClick={()=>{ setEditingNgo(null); setNgoModalOpen(true); }}
+              >
+                + Add New NGO
+              </button>
+            </div>
+            <NGOList 
+              ngos={ngos} 
+              onEdit={(n)=>{ setEditingNgo(n); setNgoModalOpen(true); }}
+              onView={(n)=> setSelectedNGO(n)}
+            />
+          </div>
+        )}
+
+        {view==='risk' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h3 className="text-2xl font-semibold dark:text-white">Risk Monitor</h3>
+              <div className="text-sm text-gray-500 dark:text-gray-400">Prioritize urgent pickups</div>
+            </div>
+            <RiskPanel offers={offers} onOpen={(o)=> setSelectedOffer(o)} />
+          </div>
+        )}
+
+        {view==='impact' && (
+          <div className="space-y-6">
+            <h3 className="text-2xl font-semibold dark:text-white">Impact Dashboard</h3>
+            <ImpactMeter impact={impact} />
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+                <h4 className="font-semibold text-lg mb-4 dark:text-white">Environmental Impact</h4>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">🌱</span>
+                      <div>
+                        <div className="font-semibold dark:text-white">CO₂ Emissions Saved</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">Equivalent to car mileage</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{impact.co2Saved.toFixed(0)} kg</div>
+                      <div className="text-xs text-emerald-600 dark:text-emerald-500">
+                        ≈ {(impact.co2Saved / 2.3).toFixed(0)} km by car
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">💧</span>
+                      <div>
+                        <div className="font-semibold dark:text-white">Water Saved</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">From food production</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-blue-700 dark:text-blue-400">
+                        {(impact.totalMealsSaved * 50).toLocaleString()} L
+                      </div>
+                      <div className="text-xs text-blue-600 dark:text-blue-500">≈ {Math.round(impact.totalMealsSaved * 50 / 1000)} bathtubs</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="glass p-6 rounded-2xl dark:bg-slate-800/80 dark:border-slate-700/50">
+                <h4 className="font-semibold text-lg mb-4 dark:text-white">Community Impact</h4>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">👥</span>
+                      <div>
+                        <div className="font-semibold dark:text-white">Meals Provided</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">To people in need</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-amber-700 dark:text-amber-400">
+                        {impact.totalMealsSaved.toLocaleString()}
+                      </div>
+                      <div className="text-xs text-amber-600 dark:text-amber-500">
+                        This week: {impact.mealsThisWeek || 0}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">🏢</span>
+                      <div>
+                        <div className="font-semibold dark:text-white">Partnerships</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">Active organizations</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-xl font-bold text-purple-700 dark:text-purple-400">
+                        {impact.activeNGOs + impact.totalDonors}
+                      </div>
+                      <div className="text-xs text-purple-600 dark:text-purple-500">
+                        {impact.activeNGOs} NGOs + {impact.totalDonors} donors
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view==='whatsapp' && (
+          <div className="space-y-6">
+            <h3 className="text-2xl font-semibold dark:text-white">Donor Portal</h3>
+            <WhatsAppSim onCreate={addOffer} />
+          </div>
+        )}
+      </main>
+
+      {/* Modals */}
+      <OfferModal 
+        offer={selectedOffer} 
+        onClose={()=> setSelectedOffer(null)} 
+        onPick={markPicked} 
+        onMatch={quickMatch} 
+      />
+      
+      <NGOForm 
+        open={ngoModalOpen} 
+        onClose={()=> { setNgoModalOpen(false); setEditingNgo(null); }} 
+        onSave={addOrUpdateNgo} 
+        editing={editingNgo} 
+      />
+      
+      <NGODetailModal 
+        ngo={selectedNGO}
+        open={!!selectedNGO}
+        onClose={() => setSelectedNGO(null)}
+      />
+      
+      <DataImportModal 
+        open={importOpen} 
+        onClose={()=> setImportOpen(false)} 
+        onImport={handleImport} 
+      />
+      
+      <SettingsPanel 
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onSoundToggle={() => {
+          setSoundEnabled(!soundEnabled);
+          soundManager.enabled = !soundEnabled;
+        }}
+        soundEnabled={soundEnabled}
+        onDarkModeToggle={toggleDarkMode}
+        darkMode={darkMode}
+      />
+
+      {/* Toasts */}
+      <div className="fixed top-4 right-4 z-50 space-y-2">
+        {toasts.map(toast => (
+          <Toast 
+            key={toast.id}
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Initialize the app
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>
